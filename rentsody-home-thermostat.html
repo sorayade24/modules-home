@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rentsody Home — Thermostat</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Neutral (librería compartida Rentsody) */
+  --n50:#e7e8ec; --n100:#ced1d8; --n200:#b5bac4; --n400:#6b7489; --n700:#212f4e; --n800:#08183a;
+  --surface:#ffffff; --canvas:#e7e8ec; --dark:#1d1d1d;
+  /* Semánticos Home */
+  --primary:#0d8187;            /* Border/primary (teal Home) */
+  --primary-hover:#0b7076; --primary-press:#0a6169;
+  --text:#08183a; --muted:#6b7489; --border:#b5bac4; --divider:#e7e8ec;
+  /* select-button/* */
+  --selbg:#e7e8ec; --seltrackoff:#ffffff; --selfg:#212f4e; --selfg-active:#08183a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;background:#f4f5f7;color:var(--text);min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-bottom:1px solid var(--divider);padding:16px 48px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:16px;line-height:24px}
+.brand .dotlogo{width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.userchip{width:36px;height:36px;border-radius:50%;background:var(--n50);display:flex;align-items:center;justify-content:center;color:var(--n700);font-weight:600;font-size:13px}
+.shell{display:flex;min-height:calc(100vh - 65px)}
+/* Sidebar Modules */
+.sidenav{width:248px;background:var(--surface);border-right:1px solid var(--divider);padding:24px 0}
+.sn-title{font-size:14px;line-height:20px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:0 24px;margin-bottom:8px}
+.sn-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;font:inherit;font-size:16px;line-height:24px;color:var(--n700);padding:14px 24px 14px 20px;border-left:4px solid transparent;cursor:pointer;text-align:left}
+.sn-item:hover{background:#e6f2f3;border-left-color:var(--primary)}
+.sn-item.active{background:#e6f2f3;border-left-color:var(--primary);color:var(--primary);font-weight:600}
+.sn-item .mi{width:18px;text-align:center}
+.content{flex:1;display:flex;flex-direction:column;align-items:center;padding:48px 24px}
+.pagehead{width:512px;margin-bottom:24px}
+.pagehead h1{font-size:24px;line-height:32px;font-weight:700}
+.pagehead p{font-size:14px;line-height:20px;color:var(--muted);margin-top:4px}
+/* Card del termostato (frame 1-off) */
+.thermo-card{width:512px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:24px;align-items:center}
+.tc-name{font-size:16px;line-height:24px;font-weight:400;color:var(--text);text-align:center;width:100%}
+.dial-wrap{position:relative;width:300px;height:228px;display:flex;justify-content:center}
+.dial-svg{position:absolute;top:0;left:50%;transform:translateX(-50%);touch-action:none;pointer-events:none}
+.dial-svg [data-h]{pointer-events:auto}
+.dial-center{position:absolute;left:50%;top:calc(50% + 48px);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.dc-state{font-size:16px;line-height:24px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:4px}
+.dc-setpoints{display:flex;gap:16px;align-items:center;justify-content:center}
+.dc-setpoint{display:flex;gap:2px;align-items:center;cursor:pointer;pointer-events:auto;border:0;background:transparent;font:inherit;padding:0}
+.dc-setpoint .big{font-size:40px;line-height:48px;font-weight:700}
+.dc-setpoint .sup{display:flex;flex-direction:column;align-items:flex-start;font-size:14px;font-weight:600}
+.dc-setpoint .sup span{line-height:20px}
+.dc-setpoint.sel{color:var(--text)} .dc-setpoint.unsel{color:var(--muted)}
+.dc-current{font-size:16px;line-height:24px;font-weight:600;color:var(--text)}
+/* Botones − / + : Button/Ghost icon-only 48 */
+.stepper{display:flex;gap:16px}
+.gbtn{width:48px;height:48px;border-radius:8px;border:1px solid var(--n800);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--n800)}
+.gbtn:hover{background:var(--n100)} .gbtn:active{background:var(--n200)}
+.gbtn:disabled{background:#fff;border-color:var(--n200);color:var(--n200);cursor:default}
+/* select-btn segmentado */
+.selbtn{width:100%;background:var(--selbg);border-radius:8px;padding:8px;display:flex;justify-content:space-between;align-items:center}
+.selbtn .opt{border:0;background:transparent;font:inherit;font-weight:700;font-size:16px;line-height:24px;color:var(--selfg);padding:8px;border-radius:8px;cursor:pointer}
+.selbtn .opt.active{background:var(--seltrackoff);color:var(--selfg-active)}
+.selbtn .opt:not(.active):hover{color:var(--n800)}
+.note-off{color:var(--muted)}
+/* Inspector-lite */
+.hint{width:512px;margin-top:16px;font-size:12px;line-height:16px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="dotlogo">R</span>Rentsody Home</div>
+</div>
+<div class="shell">
+  <nav class="sidenav">
+    <div class="sn-title">Modules</div>
+    <button class="sn-item active">Thermostat</button>
+  </nav>
+  <main class="content">
+    <div class="pagehead"><h1>Thermostat</h1><p>Climatización · dispositivo demo: Aidoo oficina</p></div>
+    <section class="thermo-card" id="card">
+      <div class="tc-name">Aidoo oficina</div>
+      <div class="dial-wrap">
+        <svg class="dial-svg" id="dial" width="300" height="300" viewBox="0 0 300 300"></svg>
+        <div class="dial-center" id="center"></div>
+      </div>
+      <div class="stepper">
+        <button class="gbtn" id="minus" aria-label="Bajar">
+          <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="7.25" width="14" height="1.5" rx=".75" fill="currentColor"/></svg>
+        </button>
+        <button class="gbtn" id="plus" aria-label="Subir">
+          <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="7.25" width="14" height="1.5" rx=".75" fill="currentColor"/><rect x="7.25" y="1" width="1.5" height="14" rx=".75" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="selbtn" id="modes"></div>
+    </section>
+  </main>
+</div>
+<script>
+/* ===== Modelo (comportamiento estándar HA climate) ===== */
+const MIN=10, MAX=35, STEP=0.5, GAP=1;         // escala del frame: 10–35 (los handles del 1-off caen exactos)
+const MODES=[{k:'off',n:'Off'},{k:'auto',n:'Auto'},{k:'cool',n:'Cool'},{k:'heat',n:'Heat'},{k:'fan',n:'Fan'},{k:'dry',n:'Dry'}];
+const st={ mode:'auto', low:19, high:23, single:21, current:29, sel:'low' };  // seed = frame 1-off; auto = doble setpoint (lab)
+
+/* geometría del dial: 270°, gap abajo; r=114, stroke 16 (track), handles r15 stroke 5 */
+const CX=150, CY=150, R=114, A0=225, SWEEP=270;   // ángulo 225° -> -45°, horario
+const D2R=Math.PI/180;
+function angOf(t){ const f=(t-MIN)/(MAX-MIN); return A0 - f*SWEEP; }
+function ptOf(a){ return {x:CX + R*Math.cos(a*D2R), y:CY - R*Math.sin(a*D2R)}; }
+function arcPath(a1,a2){ // de a1 a a2 en sentido horario (a1>a2 en grados matemáticos)
+  const p1=ptOf(a1), p2=ptOf(a2);
+  const large=(a1-a2)>180?1:0;
+  return `M ${p1.x} ${p1.y} A ${R} ${R} 0 ${large} 1 ${p2.x} ${p2.y}`;
+}
+function tempOfPoint(x,y){ // inverso: punto -> temperatura (clamp al arco)
+  let a=Math.atan2(CY-y, x-CX)/D2R;               // y arriba
+  if(a<-90) a+=360;                                // rango continuo -90..270
+  let f=(A0-a)/SWEEP; f=Math.max(0,Math.min(1,f));
+  return Math.round((MIN+f*(MAX-MIN))/STEP)*STEP;
+}
+const fmt=t=>({int:String(Math.trunc(t)), dec:','+String(Math.round((t%1)*10))});
+
+/* estado derivado (hvac_action simulada) */
+function action(){ return 'Idle'; }  // el lab muestra Idle incluso en off (hvac_action del equipo); el modo lo comunica el selector
+const hasRange=()=>st.mode!=='off';   // regla suya: todos los modos activos se ven igual que auto
+const hasSingle=()=>false;
+const hasSet=()=>hasRange();
+
+/* ===== Render ===== */
+const SVG='http://www.w3.org/2000/svg';
+function el(tag,attrs){ const n=document.createElementNS(SVG,tag); for(const k in attrs) n.setAttribute(k,attrs[k]); return n; }
+function renderDial(){
+  const svg=document.getElementById('dial'); svg.innerHTML='';
+  // track completo Surface/canvas
+  svg.appendChild(el('path',{d:arcPath(A0,A0-SWEEP),stroke:'#e7e8ec','stroke-width':16,fill:'none','stroke-linecap':'round'}));
+  const TEAL='#0d8187';      // Border/primary (Home): un solo color de acción en la paleta de la submarca
+  const AEND=A0-SWEEP;
+  // dinámica del lab: cada handle arrastra su tramo EXTERIOR; el hueco entre handles queda en track;
+  // y el segmento del tramo MÁS ALLÁ de la temperatura actual (del dot al extremo del dial) va atenuado
+  const tcur=Math.max(MIN,Math.min(MAX,st.current));
+  const seg=(a1,a2,dim)=>{ if(a1-a2>0.5) svg.appendChild(el('path',{d:arcPath(a1,a2),stroke:TEAL,'stroke-width':16,fill:'none','stroke-linecap':'round',opacity:dim?0.45:1})); };
+  if(hasRange()){
+    if(tcur<=st.low){ seg(A0,angOf(tcur),true); seg(angOf(tcur),angOf(st.low),false); }   // calor: inicio→current atenuado, current→handle opaco
+    else seg(A0,angOf(st.low),false);
+    if(tcur>=st.high){ seg(angOf(st.high),angOf(tcur),false); seg(angOf(tcur),AEND,true); } // frío: handle→current opaco, current→fin atenuado
+    else seg(angOf(st.high),AEND,false);
+  }
+  const onArc=hasRange()&&(tcur<=st.low||tcur>=st.high);
+  const cd=ptOf(angOf(tcur));
+  svg.appendChild(el('circle',{cx:cd.x,cy:cd.y,r:5,fill:st.mode==='off'?'#838b9c':(onArc?'#ffffff':'#1d1d1d')}));
+  if(hasSet()){
+    const hs=[['low',st.low],['high',st.high]];
+    for(const [k,t] of hs){
+      const p=ptOf(angOf(t));
+      const h=el('circle',{cx:p.x,cy:p.y,r:12.5,fill:'#ffffff',stroke:TEAL,'stroke-width':5,'data-h':k,style:'cursor:grab'});
+      h.addEventListener('pointerdown',startDrag); svg.appendChild(h);
+    }
+  } else if(st.mode==='off'){
+    // off (lab): la programación sigue visible, desaturada y sin interacción
+    for(const t of [st.low,st.high]){
+      const p=ptOf(angOf(t));
+      svg.appendChild(el('circle',{cx:p.x,cy:p.y,r:12.5,fill:'#ffffff',stroke:'#b5bac4','stroke-width':5}));
+    }
+  }
+}
+function spInner(t){ const f=fmt(t);
+  return `<span class="big">${f.int}</span><span class="sup"><span>°C</span><span>${f.dec}</span></span>`; }
+function spBtn(key,t,selCls){
+  return `<button class="dc-setpoint ${selCls}" data-sp="${key}">${spInner(t)}</button>`;
+}
+function renderCenter(){
+  const c=document.getElementById('center'); const a=action();
+  let mid='';
+  if(hasRange()){
+    mid=`<div class="dc-setpoints">${spBtn('low',st.low,st.sel==='low'?'sel':'unsel')}${spBtn('high',st.high,st.sel==='high'?'sel':'unsel')}</div>`;
+  } else {
+    mid=`<div class="dc-setpoints"><span class="dc-setpoint sel">${spInner(st.low)}</span><span class="dc-setpoint unsel">${spInner(st.high)}</span></div>`;
+  }
+  c.innerHTML=`<div class="dc-state">${a}</div>${mid}<div class="dc-current">${String(st.current).replace('.',',')} °C</div>`;
+  c.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{ if(hasRange()){ st.sel=b.dataset.sp; render(); } }));
+  const dis=!hasSet();
+  document.getElementById('minus').disabled=dis; document.getElementById('plus').disabled=dis;
+}
+function renderModes(){
+  const m=document.getElementById('modes');
+  m.innerHTML=MODES.map(x=>`<button class="opt ${st.mode===x.k?'active':''}" data-m="${x.k}">${x.n}</button>`).join('');
+  m.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{ setMode(b.dataset.m); }));
+}
+function render(){ renderDial(); renderCenter(); renderModes(); }
+function setMode(k){
+  st.mode=k;
+  if(k!=='off') st.sel=st.sel||'low';
+  render();
+}
+
+/* ===== Interacción ===== */
+function clampPair(){
+  st.low=Math.max(MIN,Math.min(st.low,st.high-GAP));
+  st.high=Math.min(MAX,Math.max(st.high,st.low+GAP));
+}
+function step(dir){
+  if(!hasRange()) return;
+  const k=st.sel; st[k]=Math.round((st[k]+dir*STEP)/STEP)*STEP; clampPair(); render();
+}
+document.getElementById('minus').addEventListener('click',()=>step(-1));
+document.getElementById('plus').addEventListener('click',()=>step(1));
+let drag=null;
+function startDrag(e){
+  drag=e.target.dataset.h; e.preventDefault();
+  if(hasRange()&&(drag==='low'||drag==='high')) st.sel=drag;
+  window.addEventListener('pointermove',onDrag); window.addEventListener('pointerup',endDrag,{once:true});
+}
+function onDrag(e){
+  if(!drag) return;
+  const svg=document.getElementById('dial'); const r=svg.getBoundingClientRect();
+  const x=(e.clientX-r.left)*(300/r.width), y=(e.clientY-r.top)*(300/r.height);
+  const t=tempOfPoint(x,y);
+  if(drag==='low'){ st.low=Math.min(t,st.high-GAP); st.low=Math.max(MIN,st.low); }
+  else { st.high=Math.max(t,st.low+GAP); st.high=Math.min(MAX,st.high); }
+  render();
+}
+function endDrag(){ drag=null; window.removeEventListener('pointermove',onDrag); render(); }
+
+render();
+</script>
+</body></html>
